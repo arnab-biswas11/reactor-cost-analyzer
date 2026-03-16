@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reactor Cost Calculator</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <h1>Reactor Cost Analyzer</h1>
+    <section>
+        <h2>Input</h2>
+        <label for="reactorType">Reactor Type:</label>
+        <select id="reactorType">
+            <option value="PWR">PWR</option>
+            <option value="BWR">BWR</option>
+            <option value="PHWR">PHWR</option>
+        </select><br>
+
+        <label for="capacity">Reactor Capacity (MW):</label>
+        <input type="number" id="capacity" required><br>
+
+        <label for="constructionCost">Construction Cost ($):</label>
+        <input type="number" id="constructionCost" required><br>
+
+        <button onclick="calculateCost()">Calculate</button>
+    </section>
+
+    <section>
+        <h2>Output</h2>
+        <div id="output"></div>
+    </section>
+
+    <section>
+        <h2>Analysis</h2>
+        <canvas id="costChart"></canvas>
+    </section>
+
+    <section>
+        <h2>Assumptions</h2>
+        <ul>
+            <li>Construction duration is assumed to be 5 years.</li>
+            <li>All costs are estimated at 2026 values.</li>
+            <li>Market conditions may affect actual costs.</li>
+        </ul>
+    </section>
+
+    <script>
+        function calculateCost() {
+            const reactorType = document.getElementById('reactorType').value;
+            const capacity = parseFloat(document.getElementById('capacity').value);
+            const constructionCost = parseFloat(document.getElementById('constructionCost').value);
+            let output;
+
+            if (isNaN(capacity) || isNaN(constructionCost)) {
+                output = 'Please enter valid numbers for capacity and construction cost.';
+            } else {
+                const totalCost = constructionCost + (capacity * 1000); // simple calculation
+                output = `The total estimated cost for a ${reactorType} reactor with ${capacity} MW capacity is $${totalCost.toFixed(2)}.`;
+                
+                // Update chart
+                const ctx = document.getElementById('costChart').getContext('2d');
+                const costChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Total Cost'],
+                        datasets: [{
+                            label: 'Cost ($)',
+                            data: [totalCost],
+                            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                            borderColor: 'rgba(75, 192, 192, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+            document.getElementById('output').innerHTML = output;
+        }
+    </script>
+</body>
+</html>
